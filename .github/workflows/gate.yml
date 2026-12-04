@@ -32,10 +32,21 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
         working-directory: web
+      - name: Headless browser
+        run: npx playwright install --with-deps chromium
+        working-directory: web
       - name: Tests
         run: bash scripts/test-all.sh
       - name: Run the whole app
         run: bash scripts/smoke.sh
+      - name: Keep the screenshots and trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence
+          path: .agent/evidence/
+          include-hidden-files: true
+          if-no-files-found: ignore
       - name: Evidence in the PR description
         env:
           BODY: ${{ github.event.pull_request.body }}

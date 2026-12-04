@@ -2,7 +2,8 @@
 # Definition of done, as a check instead of an instruction. Every line must pass:
 #   - the RED check ran on this branch before implementation
 #   - all tests pass
-#   - the app runs and the smoke checks pass
+#   - the app runs and the smoke checks pass, including the browser check
+#   - a web change has screenshots of the new behavior
 #   - an evidence file exists, is newer than the last code change, and fills in
 #     every required section
 set -uo pipefail
@@ -20,6 +21,12 @@ fi
 
 if ! smoke_out="$(bash scripts/smoke.sh 2>&1)"; then
   problems+=("The app's smoke checks failed:"$'\n'"$(echo "$smoke_out" | grep FAIL)")
+fi
+
+# A change to the web app needs screenshots of the new behavior, not just the smoke check's.
+if [ -n "$(changed_files web/ | grep -E '^web/(src/|public/|index\.html)' | grep -v '\.test\.tsx\?$' || true)" ]; then
+  shots="$(find "$EVIDENCE_DIR/$key" -name '*.png' -not -path '*/smoke/*' 2>/dev/null | head -1)"
+  [ -n "$shots" ] || problems+=("No screenshots of the new behavior. Save them in .agent/evidence/$key/ (see CLAUDE.md, section 4).")
 fi
 
 ev="$EVIDENCE_DIR/$key.md"

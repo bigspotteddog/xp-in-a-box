@@ -100,7 +100,10 @@ Your workshop machine (${1})
 1. Save the attached key file "id_ed25519" somewhere private, then:
 
      chmod 600 id_ed25519
-     ssh -i id_ed25519 agent@${3}
+     ssh -i id_ed25519 -L 5173:127.0.0.1:5173 agent@${3}
+
+   The -L part lets you see the app: whenever the web app is running on the machine
+   (cd web && npm run dev), open http://localhost:5173 in your own browser.
 
    On Windows, use PowerShell or Windows Terminal; the same command works.
 
@@ -129,6 +132,10 @@ Your workshop machine (${1})
      gh api -X PUT repos/<your-github-name>/<your-repo>/collaborators/<partner-github-name>
 
    Your partner accepts at https://github.com/<your-github-name>/<your-repo>/invitations
+
+6. To see what the agent saw: its screenshots and browser trace are in
+   .agent/evidence/<branch>/ on the machine, and attached to each pull request as the
+   "evidence" artifact (the PR's Checks tab). Open a trace at https://trace.playwright.dev.
 
 This machine is yours for the workshop only. It is deleted at the end of the day
 (after ${MAX_HOURS} hours at the latest). Don't put anything on it you want to keep:

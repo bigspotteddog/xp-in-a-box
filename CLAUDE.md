@@ -34,7 +34,10 @@ Make the smallest change that makes the tests pass. Don't add features nobody as
 
 Passing tests are where verification starts, not where it ends.
 - `bash scripts/test-all.sh` and `bash scripts/smoke.sh`.
-- Run the app (`cd api && ./mvnw spring-boot:run` and `cd web && npm run dev`) and use it: if you have a browser tool, open the page, try the new behavior, check narrow and wide screen widths, and check the console. Otherwise exercise it over HTTP with curl, and query Postgres (`psql`) to check what was actually saved.
+- `smoke.sh` opens the page in a headless browser and saves screenshots and a trace in `.agent/evidence/<branch>/smoke/`. That only proves the page loads.
+- Run the app (`cd api && ./mvnw spring-boot:run` and `cd web && npm run dev`, which serves on http://127.0.0.1:5173) and use the new behavior in a browser, the way a person would. Use your browser tool if you have one; otherwise write a short Playwright script in your scratchpad (Playwright is a dev dependency of `web/`; see `scripts/browser-check.mjs` for the pattern). Click through every step, including Cancel and error cases, at 375px and 1280px wide, and check the console.
+- Save screenshots of each step at both widths in `.agent/evidence/<branch>/` (slashes in the branch name become dashes), and record a trace (`context.tracing`) as `.agent/evidence/<branch>/trace.zip`. The done check requires screenshots for any web change. List them in the evidence file.
+- Query Postgres (`psql`) to check what was actually saved, and exercise the API with curl where the UI doesn't reach.
 - Go through `quality-bars/general.md` for anything your change touches.
 - Fix what you find, then check again.
 

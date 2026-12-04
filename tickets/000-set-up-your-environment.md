@@ -7,7 +7,7 @@ Create this as a GitHub issue labelled `ready`. It's the first ticket on a new m
 **Story:** As a new developer on this team, I need a working copy of the whole application on my own machine, so that I can prove my changes work before anyone reviews them.
 
 **Acceptance criteria**
-1. The tools the project needs are installed: a JDK (21 or later), Node.js (22 or later), PostgreSQL and the GitHub CLI.
+1. The tools the project needs are installed: a JDK (21 or later), Node.js (22 or later), PostgreSQL, the GitHub CLI, and a headless browser for verification (`cd web && npx playwright install --with-deps chromium`).
 2. PostgreSQL is running, with a database `issues` owned by user `issues` (password `issues`). These are development-only credentials.
 3. `bash scripts/test-all.sh` passes.
 4. `bash scripts/smoke.sh` passes: the whole application builds, starts and answers real requests.

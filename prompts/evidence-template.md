@@ -11,7 +11,7 @@
 <!-- npm test, scripts/smoke.sh, and anything else you ran. Paste the real output. -->
 
 ## Running app
-<!-- What you did in the running app and what you saw: pages, widths, requests and responses, what was saved, console errors (or none). Screenshots if you have a browser tool. -->
+<!-- What you did in the running app and what you saw: pages, widths, requests and responses, what was saved, console errors (or none). List the screenshots and the trace in .agent/evidence/<branch>/. CI attaches them to the pull request as the "evidence" artifact. -->
 
 ## Quality bar
 <!-- Which items in quality-bars/general.md applied, and how each was checked. -->

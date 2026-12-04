@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Run the whole application for real and exercise it the way the browser does:
 # build the web app, start the API against Postgres, serve the web app with its
-# /api proxy, and make real requests. Fails on any unexpected status or a server error in the log.
+# /api proxy, make real requests, and open the page in a headless browser (screenshots and a
+# trace go to .agent/evidence/<branch>/smoke/). Fails on any unexpected status, a server error
+# in the log, or a console error in the browser.
 # Needs a running Postgres (see tickets/000-set-up-your-environment.md).
 set -uo pipefail
 source "$(dirname "$0")/lib.sh"
@@ -43,6 +45,9 @@ check GET  /api/issues             200
 check POST /api/issues             201 '{"title":"smoke test"}'
 check POST /api/issues             400 '{"title":""}'
 check GET  /api/issues/999999999   404
+
+# The page in a real browser: screenshots at phone and desktop width, a trace, no console errors.
+node "$ROOT/scripts/browser-check.mjs" "http://127.0.0.1:$WEB_PORT/" "$EVIDENCE_DIR/$(branch_key)/smoke" || fail=1
 
 if grep -E ' ERROR |Exception' "$LOG" | grep -v 'MethodArgumentNotValidException' >/dev/null; then
   echo "FAIL the API log has errors:"; grep -E ' ERROR |Exception' "$LOG" | head -10; fail=1

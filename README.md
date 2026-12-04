@@ -57,6 +57,10 @@ cd web && npm install && npm run dev        # web app on http://localhost:5173
 
 Override the database with `DATABASE_URL`, `DATABASE_USER` and `DATABASE_PASSWORD`.
 
+**Seeing it in your browser when it runs on another machine:** connect with an SSH tunnel, `ssh -L 5173:127.0.0.1:5173 <user>@<machine>`, then open http://localhost:5173 on your own computer while `npm run dev` runs there.
+
+**Seeing what the agent tested:** `smoke.sh` saves screenshots at phone and desktop width and a Playwright trace in `.agent/evidence/<branch>/smoke/`, and the agent adds screenshots of the new behavior in `.agent/evidence/<branch>/`. On a pull request, CI attaches them as the `evidence` artifact. Open a trace with `cd web && npx playwright show-trace <file>`, or drop it on https://trace.playwright.dev.
+
 Good to know:
 - `smoke.sh` needs the `issues` database running (`test-all.sh` doesn't), and it leaves a "smoke test" issue in it each time it runs.
 - The first Maven run downloads Maven and every dependency, so it takes a few minutes. A `[WARNING] Could not transfer metadata ... flyway-community-db-support ... 401` line in the output is harmless.
