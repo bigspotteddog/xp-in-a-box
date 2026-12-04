@@ -1,0 +1,113 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadOnlyLookups",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:DescribeInstances",
+        "ec2:DescribeSecurityGroups",
+        "ec2:DescribeVpcs",
+        "ec2:DescribeSubnets",
+        "ec2:DescribeImages"
+      ],
+      "Resource": "*",
+      "Condition": { "StringEquals": { "aws:RequestedRegion": "${REGION}" } }
+    },
+    {
+      "Sid": "FindTheUbuntuImage",
+      "Effect": "Allow",
+      "Action": "ssm:GetParameters",
+      "Resource": "arn:aws:ssm:${REGION}::parameter/aws/service/canonical/ubuntu/*"
+    },
+    {
+      "Sid": "CreateWorkshopSecurityGroupsInTheVpc",
+      "Effect": "Allow",
+      "Action": "ec2:CreateSecurityGroup",
+      "Resource": "arn:aws:ec2:${REGION}:${ACCOUNT}:vpc/*"
+    },
+    {
+      "Sid": "CreateOnlyTaggedSecurityGroups",
+      "Effect": "Allow",
+      "Action": "ec2:CreateSecurityGroup",
+      "Resource": "arn:aws:ec2:${REGION}:${ACCOUNT}:security-group/*",
+      "Condition": { "Null": { "aws:RequestTag/workshop": "false" } }
+    },
+    {
+      "Sid": "ManageOnlyWorkshopSecurityGroups",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:AuthorizeSecurityGroupIngress",
+        "ec2:DeleteSecurityGroup"
+      ],
+      "Resource": "arn:aws:ec2:${REGION}:${ACCOUNT}:security-group/*",
+      "Condition": { "Null": { "aws:ResourceTag/workshop": "false" } }
+    },
+    {
+      "Sid": "SecurityGroupRulesCreatedByAuthorize",
+      "Effect": "Allow",
+      "Action": "ec2:AuthorizeSecurityGroupIngress",
+      "Resource": "arn:aws:ec2:${REGION}:${ACCOUNT}:security-group-rule/*"
+    },
+    {
+      "Sid": "TagOnlyWhileCreating",
+      "Effect": "Allow",
+      "Action": "ec2:CreateTags",
+      "Resource": "arn:aws:ec2:${REGION}:${ACCOUNT}:*/*",
+      "Condition": { "StringEquals": { "ec2:CreateAction": ["RunInstances", "CreateSecurityGroup"] } }
+    },
+    {
+      "Sid": "LaunchOnlySmallTaggedInstancesWithIMDSv2",
+      "Effect": "Allow",
+      "Action": "ec2:RunInstances",
+      "Resource": "arn:aws:ec2:${REGION}:${ACCOUNT}:instance/*",
+      "Condition": {
+        "Null": { "aws:RequestTag/workshop": "false" },
+        "StringEquals": {
+          "ec2:InstanceType": ["t3.large", "t3.xlarge"],
+          "ec2:MetadataHttpTokens": "required"
+        }
+      }
+    },
+    {
+      "Sid": "LaunchOnlySmallTaggedVolumes",
+      "Effect": "Allow",
+      "Action": "ec2:RunInstances",
+      "Resource": "arn:aws:ec2:${REGION}:${ACCOUNT}:volume/*",
+      "Condition": {
+        "Null": { "aws:RequestTag/workshop": "false" },
+        "NumericLessThanEquals": { "ec2:VolumeSize": "50" }
+      }
+    },
+    {
+      "Sid": "LaunchOnlyCanonicalUbuntuImages",
+      "Effect": "Allow",
+      "Action": "ec2:RunInstances",
+      "Resource": "arn:aws:ec2:${REGION}::image/*",
+      "Condition": { "StringEquals": { "ec2:Owner": "099720109477" } }
+    },
+    {
+      "Sid": "LaunchOnlyIntoWorkshopSecurityGroups",
+      "Effect": "Allow",
+      "Action": "ec2:RunInstances",
+      "Resource": "arn:aws:ec2:${REGION}:${ACCOUNT}:security-group/*",
+      "Condition": { "Null": { "aws:ResourceTag/workshop": "false" } }
+    },
+    {
+      "Sid": "LaunchNetworking",
+      "Effect": "Allow",
+      "Action": "ec2:RunInstances",
+      "Resource": [
+        "arn:aws:ec2:${REGION}:${ACCOUNT}:subnet/*",
+        "arn:aws:ec2:${REGION}:${ACCOUNT}:network-interface/*"
+      ]
+    },
+    {
+      "Sid": "TerminateOnlyWorkshopInstances",
+      "Effect": "Allow",
+      "Action": "ec2:TerminateInstances",
+      "Resource": "arn:aws:ec2:${REGION}:${ACCOUNT}:instance/*",
+      "Condition": { "Null": { "aws:ResourceTag/workshop": "false" } }
+    }
+  ]
+}

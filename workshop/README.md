@@ -7,8 +7,18 @@ For the whole workshop day, from setting the date to checking the bill, see [RUN
 
 ## Before the workshop
 
-1. Use a **separate AWS account** for workshops, with a budget alert, and make an AWS CLI
-   profile for it.
+1. Create the restricted profile, once. With a profile that can manage IAM (for example `admin`):
+
+   ```
+   workshop/aws/create-classroom-role.sh admin us-east-2
+   ```
+
+   It creates the IAM role `workshop-classroom` with the policy in `aws/classroom-policy.json`
+   and prints a `[profile workshop]` block to add to `~/.aws/config`. That role can only launch
+   small Ubuntu machines tagged `workshop` (t3.large or t3.xlarge, IMDSv2, disks up to 50 GB, no
+   IAM role on the machine), manage security groups tagged `workshop`, and terminate instances
+   tagged `workshop`, in one region. Nothing else in the account. To allow another instance type,
+   add it to the policy and run the script again. Also set a budget alert on the account.
 2. Write a roster, one short name per line:
 
    ```
@@ -56,8 +66,8 @@ Sixteen machines for a full 8 hours is about $11. Check current prices for your 
 
 | Variable | Default | |
 |---|---|---|
-| `AWS_PROFILE` | your default | Use the workshop account |
-| `AWS_REGION` | us-west-2 | |
+| `AWS_PROFILE` | your default | Use `workshop`, the restricted profile |
+| `AWS_REGION` | the profile's region, else us-west-2 | Must match the region the role was created for |
 | `INSTANCE_TYPE` | t3.large | |
 | `DISK_GB` | 30 | |
 | `MAX_HOURS` | 8 | Machines delete themselves after this |

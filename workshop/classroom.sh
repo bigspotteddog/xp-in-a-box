@@ -15,7 +15,7 @@
 #
 # Settings (environment variables):
 #   AWS_PROFILE    the AWS profile to use. Use a separate account for workshops.
-#   AWS_REGION     default us-west-2
+#   AWS_REGION     default: the profile's region, else us-west-2
 #   INSTANCE_TYPE  default t3.large (2 vCPU, 8 GB: enough for Maven, Postgres and Vite)
 #   DISK_GB        default 30
 #   MAX_HOURS      default 8; the machine shuts down and is terminated after this
@@ -27,7 +27,8 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-REGION="${AWS_REGION:-us-west-2}"
+REGION="${AWS_REGION:-$(aws configure get region 2>/dev/null || true)}"
+REGION="${REGION:-us-west-2}"
 INSTANCE_TYPE="${INSTANCE_TYPE:-t3.large}"
 DISK_GB="${DISK_GB:-30}"
 MAX_HOURS="${MAX_HOURS:-8}"
