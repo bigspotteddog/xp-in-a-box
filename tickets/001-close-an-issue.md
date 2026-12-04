@@ -11,4 +11,3 @@ Create this as a GitHub issue labelled `ready`.
 2. Closing an issue saves it as closed, and it stays closed after a reload.
 3. Closed issues are shown below open ones, marked as closed.
 
-<!-- Deliberately incomplete: it doesn't say whether a closed issue can be reopened, or whether closing needs a confirmation. A good readiness check asks. -->

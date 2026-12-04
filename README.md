@@ -23,13 +23,15 @@ The instructions ask. The hooks and CI enforce.
 
 ## Try it
 
-1. Create your own copy of this repository on GitHub and clone it onto a machine that has Claude Code (see "Run it safely").
-2. Create labels: `ready`, `questions`, `in-progress`, `in-review`.
-3. Create issues from `tickets/000-set-up-your-environment.md` and `tickets/001-close-an-issue.md`, and label them `ready`.
+1. On GitHub, click **Use this template**, then **Create a new repository** in your own account. Use the template, not a fork: in a fork, GitHub Actions are off and pull requests go to the original repository by default.
+2. Clone your copy onto a machine that has Claude Code (see "Run it safely"), with the GitHub CLI signed in (`gh auth login`).
+3. Run `bash scripts/setup-github.sh`. It creates the workflow labels (`ready`, `questions`, `in-progress`, `in-review`) and an issue labelled `ready` for each ticket in `tickets/`.
 4. Start Claude Code in the repository and say: *"Pick up the next ready issue."* It starts with ticket 0 and sets up everything the application needs, on its own.
 5. Answer its questions on the issue and move it back to `ready`. Say *"Pick up the next ready issue"* again.
-6. Review the pull requests it opens, the way you'd review a colleague's.
-7. At the end, ask the retrospective question.
+6. Review the pull request it opens, the way you'd review a colleague's: comments on the lines that need them. Better still, add a teammate as a collaborator and have them review it too.
+7. Say *"Address the review feedback on pull request #N."* The agent fixes each comment, re-runs every check, updates the evidence and replies. Repeat until you're happy, then approve and merge. The agent never approves or merges.
+8. You can also ask the agent to review someone else's pull request first. It only comments; a person still decides.
+9. At the end, ask the retrospective question.
 
 ## Run it locally
 

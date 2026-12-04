@@ -44,14 +44,38 @@ Copy `prompts/evidence-template.md` to `.agent/evidence/<branch-name>.md` (slash
 
 Run `bash scripts/done-check.sh`. When it passes:
 1. commit, then `git push -u origin <branch>`;
-2. `gh pr create` with the evidence file as the body, linking the issue (`Closes #<number>`);
+2. `gh pr create --base main` with the evidence file as the body, linking the issue (`Closes #<number>`). Pull requests go to this repository only;
 3. label the issue `in-review` (remove `in-progress`).
 
-You never merge. A person reviews and merges.
+You never merge and you never approve. A person reviews, approves and merges. The ticket is finished when its pull request is merged, not when you open it.
 
 ## 6. Review feedback
 
-Address each review comment, re-run the checks, update the evidence, and reply to the reviewer saying what changed. Several rounds of review are normal.
+When asked to address review feedback on a pull request, read all of it. Reviews come in three places:
+- the review summaries and general comments: `gh pr view <number> --comments`;
+- comments on specific lines: `gh api repos/{owner}/{repo}/pulls/<number>/comments`;
+- anything the reviewer said on the issue.
+
+Then, on the same branch:
+1. Address each comment. If you disagree with one, or it's unclear, don't guess: reply with your reasoning or your question and leave that one for the reviewer.
+2. If a change alters behavior, start from a failing test again.
+3. Re-run the checks and update the evidence file. `bash scripts/done-check.sh` must pass again.
+4. Push, then reply to each line comment saying what changed
+   (`gh api -X POST repos/{owner}/{repo}/pulls/<number>/comments/<comment-id>/replies -f body="..."`),
+   and post one summary comment on the pull request.
+
+Several rounds of review are normal. Only the people reviewing the pull request decide when it's done.
+
+## 7. Reviewing someone else's pull request
+
+When asked to review a pull request:
+1. Check it out (`gh pr checkout <number>`), read the linked issue, and read the whole diff.
+2. Run `bash scripts/test-all.sh` and `bash scripts/smoke.sh`, and try the change in the running app.
+3. Check the evidence in the description against what you saw.
+4. Look for what tests can't catch: more code than the ticket needs, unclear names, tests that check the implementation rather than the behavior, and anything in `quality-bars/general.md`.
+5. Post your findings with `gh pr review <number> --comment`, line by line where it helps. Say what you checked and what you didn't.
+
+You only comment. You never approve, request changes on behalf of a person, or merge. A person reads your review and makes the call.
 
 ## When to stop and ask
 

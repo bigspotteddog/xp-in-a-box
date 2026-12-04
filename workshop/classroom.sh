@@ -109,15 +109,29 @@ Your workshop machine (${1})
 
    It shows a link. Open it in your own browser, sign in, and paste the code back.
 
-3. Sign in to GitHub so the agent can work with your fork:
+3. Sign in to GitHub:
 
      claude "Install the GitHub CLI, then run gh auth login for me"
 
    or install gh yourself and run: gh auth login
 
+4. Get your copy of the workshop repository (you made it from the template before the
+   workshop), set it up, and start the first ticket:
+
+     gh repo clone <your-github-name>/<your-repo>
+     cd <your-repo>
+     bash scripts/setup-github.sh
+     claude "Pick up the next ready issue."
+
+5. Add your partner as a collaborator so their reviews count:
+
+     gh api -X PUT repos/<your-github-name>/<your-repo>/collaborators/<partner-github-name>
+
+   Your partner accepts at https://github.com/<your-github-name>/<your-repo>/invitations
+
 This machine is yours for the workshop only. It is deleted at the end of the day
 (after ${MAX_HOURS} hours at the latest). Don't put anything on it you want to keep:
-push your work to your GitHub fork.
+push your work to your own GitHub repository.
 EOF
 }
 

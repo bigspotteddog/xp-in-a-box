@@ -45,7 +45,7 @@ nothing.
 - Only SSH is open. Set `SSH_CIDR` to the room's address for in-person sessions.
 - **No AWS role.** Nothing on the machine can reach your AWS account.
 - Attendees sign in to Claude and GitHub with their own accounts. Their work lives in their
-  GitHub fork, not on the machine.
+  own GitHub repository (made from the template), not on the machine.
 
 ## Cost
 

@@ -19,6 +19,14 @@ case "$(printf '%s' "$last" | sed -e 's/^[[:space:]]*//' | head -c 9)" in QUESTI
 [ "$(branch)" = "$BASE_BRANCH" ] && exit 0
 [ -z "$(changed_files | grep -E '^(api|web)/' || true)" ] && exit 0
 
+# Reviewing someone else's pull request: the branch was checked out, not worked on here.
+# No RED check for it, nothing uncommitted, and nothing that isn't already pushed.
+if [ ! -f "$STATE_DIR/red-$(branch_key)" ] \
+   && [ -z "$(git -C "$ROOT" status --porcelain)" ] \
+   && [ "$(git -C "$ROOT" rev-list --count '@{upstream}..HEAD' 2>/dev/null || echo 1)" = 0 ]; then
+  exit 0
+fi
+
 mkdir -p "$STATE_DIR"
 counter="$STATE_DIR/stop-blocks-$session"
 if out="$(bash "$ROOT/scripts/done-check.sh" 2>&1)"; then rm -f "$counter"; exit 0; fi
