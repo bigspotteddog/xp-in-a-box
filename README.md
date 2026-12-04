@@ -17,7 +17,7 @@ The application is an ordinary enterprise-style stack, kept small: a **React** w
 | Quality bar | What any good application of this kind must do, beyond the ticket's acceptance criteria. Grows as builds teach you things. | `quality-bars/general.md` |
 | CI gate | The same checks on GitHub, where the agent can't skip them, plus evidence required in the PR description. | `.github/workflows/gate.yml` |
 | Retrospective | One question at the end of each session. The team decides what to change. | `prompts/retrospective.md` |
-| Tickets | Ticket 0 (the agent sets up its own environment) and a first feature ticket. | `tickets/` |
+| Tickets | Ticket 0 (the agent sets up its own environment), a first feature ticket, and the workshop's exercise tickets (a feature, a bug report, a change to the data model). | `tickets/` |
 
 The instructions ask. The hooks and CI enforce.
 
