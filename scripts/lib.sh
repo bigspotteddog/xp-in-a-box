@@ -3,6 +3,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BASE_BRANCH="${BASE_BRANCH:-main}"
 STATE_DIR="$ROOT/.agent/state"
 EVIDENCE_DIR="$ROOT/.agent/evidence"
+mkdir -p "$STATE_DIR" "$EVIDENCE_DIR"
 
 branch() { git -C "$ROOT" rev-parse --abbrev-ref HEAD; }
 branch_key() { branch | tr '/' '-'; }
@@ -18,4 +19,11 @@ changed_files() {
   } | sort -u | while read -r f; do
     [ -n "$f" ] && [ -e "$ROOT/$f" ] && case "$f" in "$prefix"*) echo "$f";; esac
   done
+}
+
+is_test_file() {
+  case "$1" in
+    api/src/test/*|web/src/*.test.ts|web/src/*.test.tsx) return 0;;
+  esac
+  return 1
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Stop hook: the agent can't finish a turn with unfinished ticket work.
-# If this branch changes src/, test/ or public/, scripts/done-check.sh must pass.
+# If this branch changes api/ or web/, scripts/done-check.sh must pass.
 # After 3 blocked attempts in one session it lets the agent stop and tells it to
 # escalate on the ticket instead of looping. A final message starting with
 # QUESTION: is always allowed through, so the agent can stop to ask a person.
@@ -17,7 +17,7 @@ case "$(printf '%s' "$last" | sed -e 's/^[[:space:]]*//' | head -c 9)" in QUESTI
 
 # Nothing to gate on the base branch or when no code changed (a plain conversation).
 [ "$(branch)" = "$BASE_BRANCH" ] && exit 0
-[ -z "$(changed_files | grep -E '^(src|test|public)/' || true)" ] && exit 0
+[ -z "$(changed_files | grep -E '^(api|web)/' || true)" ] && exit 0
 
 mkdir -p "$STATE_DIR"
 counter="$STATE_DIR/stop-blocks-$session"

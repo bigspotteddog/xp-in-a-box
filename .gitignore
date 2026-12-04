@@ -1,5 +1,6 @@
 node_modules/
-data/
+dist/
+target/
 .agent/state/*
 !.agent/state/.gitkeep
 .agent/evidence/*
@@ -7,3 +8,5 @@ data/
 .env
 .env.*
 .DS_Store
+.idea/
+.vscode/

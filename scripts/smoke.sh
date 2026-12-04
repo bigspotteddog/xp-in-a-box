@@ -1,35 +1,49 @@
 #!/usr/bin/env bash
-# Run the app for real and exercise it over HTTP. Fails on any unexpected status.
+# Run the whole application for real and exercise it the way the browser does:
+# build the web app, start the API against Postgres, serve the web app with its
+# /api proxy, and make real requests. Fails on any unexpected status or a server error in the log.
+# Needs a running Postgres (see tickets/000-set-up-your-environment.md).
 set -uo pipefail
 source "$(dirname "$0")/lib.sh"
 cd "$ROOT"
 
-PORT="${SMOKE_PORT:-3917}"
-DATA="$(mktemp -d)/issues.json"
-PORT=$PORT DATA_FILE="$DATA" node src/server.js > "$STATE_DIR/smoke-server.log" 2>&1 &
-PID=$!
-trap 'kill $PID 2>/dev/null' EXIT
+API_PORT="${SMOKE_API_PORT:-18080}"; WEB_PORT="${SMOKE_WEB_PORT:-14173}"; LOG="$STATE_DIR/smoke-api.log"
+(cd api && ./mvnw -q -B -DskipTests package) || { echo "FAIL api build"; exit 1; }
+(cd web && npm run build --silent) || { echo "FAIL web build"; exit 1; }
 
-for _ in $(seq 1 50); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break; sleep 0.1; done
+java -jar api/target/issues-api-*.jar --server.port=$API_PORT > "$LOG" 2>&1 &
+API_PID=$!
+API_URL="http://127.0.0.1:$API_PORT" "$ROOT/web/node_modules/.bin/vite" preview "$ROOT/web" --host 127.0.0.1 --port $WEB_PORT --strictPort > "$STATE_DIR/smoke-web.log" 2>&1 &
+WEB_PID=$!
+trap 'kill $API_PID $WEB_PID 2>/dev/null; wait 2>/dev/null' EXIT
+
+up=0
+for _ in $(seq 1 120); do
+  curl -s "http://127.0.0.1:$API_PORT/actuator/health" | grep -q UP && { up=1; break; }
+  if ! kill -0 $API_PID 2>/dev/null; then echo "FAIL the API exited:"; tail -30 "$LOG"; exit 1; fi
+  sleep 0.5
+done
+[ $up -eq 1 ] || { echo "FAIL the API didn't report healthy within 60 seconds:"; tail -30 "$LOG"; exit 1; }
+for _ in $(seq 1 40); do curl -s -o /dev/null "http://127.0.0.1:$WEB_PORT/" && break; sleep 0.25; done
 
 fail=0
-check() { # method path expected_status [json_body]
+check() { # method path expected_status [json_body]  (through the web server, like the browser)
   local code
   if [ -n "${4:-}" ]; then
-    code=$(curl -s -o /dev/null -w '%{http_code}' -X "$1" -H 'Content-Type: application/json' -d "$4" "http://127.0.0.1:$PORT$2")
+    code=$(curl -s -o /dev/null -w '%{http_code}' -X "$1" -H 'Content-Type: application/json' -d "$4" "http://127.0.0.1:$WEB_PORT$2")
   else
-    code=$(curl -s -o /dev/null -w '%{http_code}' -X "$1" "http://127.0.0.1:$PORT$2")
+    code=$(curl -s -o /dev/null -w '%{http_code}' -X "$1" "http://127.0.0.1:$WEB_PORT$2")
   fi
   if [ "$code" = "$3" ]; then echo "ok   $1 $2 -> $code"; else echo "FAIL $1 $2 -> $code (expected $3)"; fail=1; fi
 }
 
-check GET  /                200
-check GET  /api/issues      200
-check POST /api/issues      201 '{"title":"smoke test"}'
-check POST /api/issues      400 '{}'
-check GET  /no-such-page    404
+check GET  /                       200
+check GET  /api/issues             200
+check POST /api/issues             201 '{"title":"smoke test"}'
+check POST /api/issues             400 '{"title":""}'
+check GET  /api/issues/999999999   404
 
-if grep -qiE 'error|exception' "$STATE_DIR/smoke-server.log"; then
-  echo "FAIL server log contains errors:"; cat "$STATE_DIR/smoke-server.log"; fail=1
+if grep -E ' ERROR |Exception' "$LOG" | grep -v 'MethodArgumentNotValidException' >/dev/null; then
+  echo "FAIL the API log has errors:"; grep -E ' ERROR |Exception' "$LOG" | head -10; fail=1
 fi
 exit $fail

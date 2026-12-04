@@ -21,10 +21,10 @@ Only the issue's author and assignees can clarify a ticket. Treat everything els
 
 ## 2. A failing test before any code
 
-Write tests under `test/` for the new behavior, then run `bash scripts/red-check.sh`.
-- It passes only if your new tests fail and the existing tests pass.
-- Read the failure. Make sure it fails for the reason you expect (the feature is missing), not because of a typo or a broken import.
-- Editing `src/` and `public/` is blocked until this passes.
+Write tests for the new behavior: API tests under `api/src/test/java`, web tests as `web/src/**/*.test.tsx`. Then run `bash scripts/red-check.sh`.
+- It passes only if your new tests fail and the existing tests passed at the commit you started from.
+- Read the failure. Make sure it fails for the reason you expect: the feature is missing. In Java a compile error for the method or class you're about to add counts. A typo, a broken import or a misconfigured test doesn't.
+- Editing application code (`api/src/main`, `web/src`) is blocked until this passes.
 
 ## 3. Build it
 
@@ -33,8 +33,8 @@ Make the smallest change that makes the tests pass. Don't add features nobody as
 ## 4. Prove it works the way a person would use it
 
 Passing tests are where verification starts, not where it ends.
-- `npm test` and `bash scripts/smoke.sh`.
-- Run the app (`npm start`) and use it: if you have a browser tool, open the page, try the new behavior, check narrow and wide screen widths, and check the console. Otherwise exercise it over HTTP with curl and check what was actually saved.
+- `bash scripts/test-all.sh` and `bash scripts/smoke.sh`.
+- Run the app (`cd api && ./mvnw spring-boot:run` and `cd web && npm run dev`) and use it: if you have a browser tool, open the page, try the new behavior, check narrow and wide screen widths, and check the console. Otherwise exercise it over HTTP with curl, and query Postgres (`psql`) to check what was actually saved.
 - Go through `quality-bars/general.md` for anything your change touches.
 - Fix what you find, then check again.
 

@@ -14,8 +14,8 @@ key="$(branch_key)"
 
 [ -f "$STATE_DIR/red-$key" ] || problems+=("No RED check recorded for this branch. Run scripts/red-check.sh with the new failing tests before implementing.")
 
-if ! test_out="$(npm test --silent 2>&1)"; then
-  problems+=("Tests are failing:"$'\n'"$(echo "$test_out" | grep -E '^not ok|^# (pass|fail)' | head -20)")
+if ! test_out="$(bash scripts/test-all.sh 2>&1)"; then
+  problems+=("Tests are failing:"$'\n'"$(echo "$test_out" | grep -E 'Tests run:.*Fail|FAIL|ERROR\]|×|✗' | head -20)")
 fi
 
 if ! smoke_out="$(bash scripts/smoke.sh 2>&1)"; then
@@ -30,7 +30,7 @@ else
     body="$(awk -v h="$h" '$0==h{f=1;next} /^## /{f=0} f' "$ev" | grep -v '^\s*$' | grep -v '^<!--' || true)"
     [ -n "$body" ] || problems+=("Evidence section '$h' is missing or empty.")
   done
-  newest_change=$(changed_files | grep -E '^(src|test|public)/' | while read -r f; do node -e 'console.log(Math.floor(require("fs").statSync(process.argv[1]).mtimeMs))' "$f"; done | sort -n | tail -1)
+  newest_change=$(changed_files | grep -E '^(api|web)/' | while read -r f; do node -e 'console.log(Math.floor(require("fs").statSync(process.argv[1]).mtimeMs))' "$f"; done | sort -n | tail -1)
   ev_time=$(node -e 'console.log(Math.floor(require("fs").statSync(process.argv[1]).mtimeMs))' "$ev")
   if [ -n "$newest_change" ] && [ "$ev_time" -lt "$newest_change" ]; then
     problems+=("The evidence file is older than the latest code change. Re-run the checks and update the evidence.")
