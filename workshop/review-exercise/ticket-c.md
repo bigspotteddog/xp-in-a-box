@@ -1,9 +1,10 @@
 # Ticket C: the review exercise
 
 This ticket comes with a pull request prepared in advance, so it isn't in `tickets/`:
-`scripts/setup-github.sh` would label it `ready` and an agent would build it. The prepared pull
-request (still to do) will live in this folder, with a script that opens it in an attendee's copy
-of the repository, together with this issue.
+`scripts/setup-github.sh` would label it `ready` and an agent would build it. Instead,
+`bash workshop/review-exercise/open-pr.sh` creates this issue (labelled `in-review`) and opens the
+prepared pull request (`time-ago.patch`, described by `pr-body.md`) in your copy. Run it before
+merging anything else, so the patch applies cleanly. Review it; don't merge it.
 
 **Title:** Show how long ago each issue was added
 

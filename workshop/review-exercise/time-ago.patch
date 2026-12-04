@@ -1,0 +1,597 @@
+From 74bb208631b19ee5c20803a3453e1dd330d59292 Mon Sep 17 00:00:00 2001
+From: Workshop <workshop@example.invalid>
+Date: Fri, 4 Dec 2026 10:00:02 -0800
+Subject: [PATCH] Show how long ago each issue was added
+
+---
+ web/src/App.tsx                             |   6 +-
+ web/src/components/TimeAgo.test.tsx         |  54 ++++++++
+ web/src/components/TimeAgo.tsx              |  30 +++++
+ web/src/index.css                           |   4 +-
+ web/src/utils/time/AbstractTimeFormatter.ts |  70 ++++++++++
+ web/src/utils/time/EnglishTimeFormatter.ts  |  17 +++
+ web/src/utils/time/TimeFormatter.test.ts    | 138 ++++++++++++++++++++
+ web/src/utils/time/TimeFormatterFactory.ts  |  48 +++++++
+ web/src/utils/time/helpers.ts               |  43 ++++++
+ web/src/utils/time/types.ts                 |  50 +++++++
+ web/src/utils/time/units.ts                 |  26 ++++
+ 11 files changed, 484 insertions(+), 2 deletions(-)
+ create mode 100644 web/src/components/TimeAgo.test.tsx
+ create mode 100644 web/src/components/TimeAgo.tsx
+ create mode 100644 web/src/utils/time/AbstractTimeFormatter.ts
+ create mode 100644 web/src/utils/time/EnglishTimeFormatter.ts
+ create mode 100644 web/src/utils/time/TimeFormatter.test.ts
+ create mode 100644 web/src/utils/time/TimeFormatterFactory.ts
+ create mode 100644 web/src/utils/time/helpers.ts
+ create mode 100644 web/src/utils/time/types.ts
+ create mode 100644 web/src/utils/time/units.ts
+
+diff --git a/web/src/App.tsx b/web/src/App.tsx
+index 17c9656..3084347 100644
+--- a/web/src/App.tsx
++++ b/web/src/App.tsx
+@@ -1,5 +1,6 @@
+ import { useEffect, useState, type FormEvent } from 'react'
+ import { createIssue, listIssues, type Issue } from './api'
++import TimeAgo from './components/TimeAgo'
+ 
+ export default function App() {
+   const [issues, setIssues] = useState<Issue[]>([])
+@@ -40,7 +41,10 @@ export default function App() {
+       {error && <p role="alert" className="error">{error}</p>}
+       <ul aria-label="Issues">
+         {issues.map((issue) => (
+-          <li key={issue.id}>#{issue.id} {issue.title}</li>
++          <li key={issue.id}>
++            <span className="issue-title">#{issue.id} {issue.title}</span>
++            <TimeAgo data={issue.createdAt} />
++          </li>
+         ))}
+       </ul>
+     </main>
+diff --git a/web/src/components/TimeAgo.test.tsx b/web/src/components/TimeAgo.test.tsx
+new file mode 100644
+index 0000000..98dc4fc
+--- /dev/null
++++ b/web/src/components/TimeAgo.test.tsx
+@@ -0,0 +1,54 @@
++import { afterEach, expect, test, vi } from 'vitest'
++import { act, cleanup, render, screen } from '@testing-library/react'
++import TimeAgo from './TimeAgo'
++import { TimeFormatterFactory } from '../utils/time/TimeFormatterFactory'
++
++const mockFormat = vi.fn(() => ({ value: 3, unit: 'day' as const, isFuture: false, text: 'MOCK TEXT' }))
++const mockExact = vi.fn(() => 'MOCK EXACT')
++
++vi.mock('../utils/time/TimeFormatterFactory', () => ({
++  TimeFormatterFactory: {
++    getInstance: vi.fn(() => ({ create: vi.fn(() => ({ format: mockFormat, formatExact: mockExact })) })),
++  },
++}))
++
++afterEach(() => {
++  cleanup()
++  vi.useRealTimers()
++  vi.clearAllMocks()
++})
++
++test('renders the formatter output', () => {
++  render(<TimeAgo data="2026-12-01T12:00:00Z" />)
++  expect(screen.getByText('MOCK TEXT')).toBeTruthy()
++  expect(TimeFormatterFactory.getInstance).toHaveBeenCalled()
++  expect(mockFormat).toHaveBeenCalled()
++})
++
++test('puts the exact time in the title', () => {
++  render(<TimeAgo data="2026-12-01T12:00:00Z" />)
++  expect(screen.getByText('MOCK TEXT').getAttribute('title')).toBe('MOCK EXACT')
++  expect(mockExact).toHaveBeenCalledTimes(1)
++})
++
++test('sets the dateTime attribute', () => {
++  render(<TimeAgo data="2026-12-01T12:00:00Z" />)
++  expect(screen.getByText('MOCK TEXT').getAttribute('datetime')).toBe('2026-12-01T12:00:00.000Z')
++})
++
++test('renders nothing for a bad date', () => {
++  const { container } = render(<TimeAgo data="garbage" />)
++  expect(container.innerHTML).toBe('')
++})
++
++test('updates every second', () => {
++  vi.useFakeTimers()
++  render(<TimeAgo data="2026-12-01T12:00:00Z" />)
++  const calls = mockFormat.mock.calls.length
++  for (let i = 0; i < 3; i++) {
++    act(() => {
++      vi.advanceTimersByTime(1000)
++    })
++  }
++  expect(mockFormat.mock.calls.length).toBe(calls + 3)
++})
+diff --git a/web/src/components/TimeAgo.tsx b/web/src/components/TimeAgo.tsx
+new file mode 100644
+index 0000000..7a20e46
+--- /dev/null
++++ b/web/src/components/TimeAgo.tsx
+@@ -0,0 +1,30 @@
++import { useEffect, useMemo, useState } from 'react'
++import { parseDateSafely } from '../utils/time/helpers'
++import { TimeFormatterFactory } from '../utils/time/TimeFormatterFactory'
++import type { ITimeFormatterOptions } from '../utils/time/types'
++
++type Props = {
++  data: unknown
++  opts?: Partial<ITimeFormatterOptions>
++}
++
++/** Shows how long ago a date was, kept up to date, with the exact date and time on hover. */
++export default function TimeAgo({ data, opts }: Props) {
++  const [now, setNow] = useState(() => new Date())
++
++  useEffect(() => {
++    const t = setInterval(() => setNow(new Date()), 1000)
++    return () => clearInterval(t)
++  }, [])
++
++  const fmt = useMemo(() => TimeFormatterFactory.getInstance().create(opts), [opts])
++  const d = useMemo(() => parseDateSafely(data), [data])
++  if (!d) return null
++
++  const res = fmt.format(d, now)
++  return (
++    <time className="time-ago" dateTime={d.toISOString()} title={fmt.formatExact(d)}>
++      {res.text}
++    </time>
++  )
++}
+diff --git a/web/src/index.css b/web/src/index.css
+index 6ab65b2..271bd2c 100644
+--- a/web/src/index.css
++++ b/web/src/index.css
+@@ -5,5 +5,7 @@ form { display: flex; gap: 8px; margin-bottom: 1rem; }
+ input { flex: 1; padding: 8px; font: inherit; }
+ button { padding: 8px 14px; font: inherit; cursor: pointer; }
+ ul { list-style: none; padding: 0; }
+-li { padding: 8px 0; border-bottom: 1px solid #ddd; }
++li { padding: 8px 0; border-bottom: 1px solid #ddd; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
++.issue-title { overflow-wrap: anywhere; }
++.time-ago { color: #6e6e73; font-size: 0.85em; white-space: nowrap; }
+ .error { color: #b00020; }
+diff --git a/web/src/utils/time/AbstractTimeFormatter.ts b/web/src/utils/time/AbstractTimeFormatter.ts
+new file mode 100644
+index 0000000..aa6b8aa
+--- /dev/null
++++ b/web/src/utils/time/AbstractTimeFormatter.ts
+@@ -0,0 +1,70 @@
++import { countLeapYears } from './helpers'
++import {
++  TimeUnitType,
++  type IRelativeTimeResult,
++  type ITimeFormatter,
++  type ITimeFormatterOptions,
++  type ITimeUnitDefinition,
++} from './types'
++import { MAX_STANDARD_UNIT_INDEX, TIME_UNITS } from './units'
++
++const DAY_MS = 24 * 60 * 60 * 1000
++
++/**
++ * The shared relative time algorithm. Subclasses supply the wording for a language.
++ */
++export abstract class AbstractTimeFormatter implements ITimeFormatter {
++  protected opts: ITimeFormatterOptions
++
++  constructor(opts: ITimeFormatterOptions) {
++    this.opts = opts
++  }
++
++  format(d1: Date, d2: Date): IRelativeTimeResult {
++    const diff = this.calc(d1, d2)
++    const fut = diff < 0
++    const abs = Math.abs(diff)
++    if (abs < this.opts.justNowThresholdMs) {
++      return { value: 0, unit: TimeUnitType.SECOND, isFuture: fut, text: this.justNow() }
++    }
++    const u = this.pick(abs)
++    const v = Math.floor(abs / u.ms)
++    return { value: v, unit: u.type, isFuture: fut, text: this.build(v, u, fut) }
++  }
++
++  abstract formatExact(d: Date): string
++
++  protected abstract justNow(): string
++
++  protected abstract build(v: number, u: ITimeUnitDefinition, fut: boolean): string
++
++  protected calc(d1: Date, d2: Date): number {
++    let tmp = d2.getTime() - d1.getTime()
++    if (this.opts.handleLeapYears) {
++      tmp = this.adjustForLeapYears(tmp, d1, d2)
++    }
++    return tmp
++  }
++
++  /**
++   * The unit lengths use the average year, which drifts from the calendar over very long
++   * ranges. Correct by the difference between the real and the average number of leap days.
++   */
++  protected adjustForLeapYears(tmp: number, d1: Date, d2: Date): number {
++    const a = d1.getUTCFullYear()
++    const b = d2.getUTCFullYear()
++    const span = Math.abs(b - a)
++    if (span < 400) return tmp
++    const expected = span * 0.2425
++    const actual = countLeapYears(a, b)
++    const correction = (actual - expected) * DAY_MS
++    return tmp < 0 ? tmp + correction : tmp - correction
++  }
++
++  protected pick(abs: number): ITimeUnitDefinition {
++    let i = 0
++    while (i < TIME_UNITS.length - 1 && abs >= TIME_UNITS[i].ms * TIME_UNITS[i].threshold) i++
++    if (!this.opts.handleFarFuture && i > MAX_STANDARD_UNIT_INDEX) i = MAX_STANDARD_UNIT_INDEX
++    return TIME_UNITS[i]
++  }
++}
+diff --git a/web/src/utils/time/EnglishTimeFormatter.ts b/web/src/utils/time/EnglishTimeFormatter.ts
+new file mode 100644
+index 0000000..3807220
+--- /dev/null
++++ b/web/src/utils/time/EnglishTimeFormatter.ts
+@@ -0,0 +1,17 @@
++import { AbstractTimeFormatter } from './AbstractTimeFormatter'
++import type { ITimeUnitDefinition } from './types'
++
++export class EnglishTimeFormatter extends AbstractTimeFormatter {
++  formatExact(d: Date): string {
++    return d.toLocaleString(this.opts.locale, { dateStyle: 'full', timeStyle: 'long' })
++  }
++
++  protected justNow(): string {
++    return 'just now'
++  }
++
++  protected build(v: number, u: ITimeUnitDefinition, fut: boolean): string {
++    const s = `${v} ${v === 1 ? u.singular : u.plural}`
++    return fut ? `in ${s}` : `${s} ago`
++  }
++}
+diff --git a/web/src/utils/time/TimeFormatter.test.ts b/web/src/utils/time/TimeFormatter.test.ts
+new file mode 100644
+index 0000000..b11ca60
+--- /dev/null
++++ b/web/src/utils/time/TimeFormatter.test.ts
+@@ -0,0 +1,138 @@
++import { beforeEach, describe, expect, test, vi } from 'vitest'
++import { AbstractTimeFormatter } from './AbstractTimeFormatter'
++import { EnglishTimeFormatter } from './EnglishTimeFormatter'
++import { countLeapYears, isLeapYear, parseDateSafely } from './helpers'
++import { DEFAULT_OPTIONS, TimeFormatterFactory } from './TimeFormatterFactory'
++import { TimeUnitType } from './types'
++
++const NOW = new Date('2026-12-04T12:00:00Z')
++const ago = (ms: number) => new Date(NOW.getTime() - ms)
++const S = 1000
++const M = 60 * S
++const H = 60 * M
++const D = 24 * H
++
++describe('EnglishTimeFormatter', () => {
++  const f = new EnglishTimeFormatter(DEFAULT_OPTIONS)
++
++  test.each([
++    [10 * S, 'just now'],
++    [50 * S, '50 seconds ago'],
++    [M, '1 minute ago'],
++    [5 * M, '5 minutes ago'],
++    [3 * H, '3 hours ago'],
++    [D, '1 day ago'],
++    [3 * D, '3 days ago'],
++    [14 * D, '2 weeks ago'],
++    [90 * D, '2 months ago'],
++    [400 * D, '1 year ago'],
++    [3700 * D, '1 decade ago'],
++  ])('%i ms ago is "%s"', (ms, text) => {
++    expect(f.format(ago(ms), NOW).text).toBe(text)
++  })
++
++  test('future dates', () => {
++    expect(f.format(new Date(NOW.getTime() + 3 * D), NOW).text).toBe('in 3 days')
++  })
++
++  test('centuries and millennia', () => {
++    expect(f.format(new Date('1826-12-04T12:00:00Z'), NOW).text).toBe('2 centuries ago')
++    expect(f.format(new Date('0026-12-04T12:00:00Z'), NOW).text).toBe('2 millennia ago')
++    expect(f.format(new Date('+012026-12-04T12:00:00Z'), NOW).text).toBe('in 10 millennia')
++  })
++
++  test('far-future handling can be turned off', () => {
++    const g = new EnglishTimeFormatter({ ...DEFAULT_OPTIONS, handleFarFuture: false })
++    expect(g.format(new Date('1826-12-04T12:00:00Z'), NOW).text).toBe('200 years ago')
++  })
++
++  test('returns the unit and direction', () => {
++    const r = f.format(ago(3 * D), NOW)
++    expect(r).toEqual({ value: 3, unit: TimeUnitType.DAY, isFuture: false, text: '3 days ago' })
++  })
++
++  test('formatExact uses the locale', () => {
++    const spy = vi.spyOn(Date.prototype, 'toLocaleString').mockReturnValue('EXACT')
++    expect(f.formatExact(NOW)).toBe('EXACT')
++    expect(spy).toHaveBeenCalledWith('en-US', { dateStyle: 'full', timeStyle: 'long' })
++    spy.mockRestore()
++  })
++})
++
++describe('AbstractTimeFormatter', () => {
++  class TestFormatter extends AbstractTimeFormatter {
++    formatExact = vi.fn(() => 'exact')
++    justNow = vi.fn(() => 'JUST NOW')
++    build = vi.fn(() => 'BUILT')
++  }
++
++  test('calls justNow under the threshold', () => {
++    const t = new TestFormatter(DEFAULT_OPTIONS)
++    t.format(ago(1 * S), NOW)
++    expect(t.justNow).toHaveBeenCalledTimes(1)
++    expect(t.build).not.toHaveBeenCalled()
++  })
++
++  test('calls build over the threshold', () => {
++    const t = new TestFormatter(DEFAULT_OPTIONS)
++    expect(t.format(ago(5 * M), NOW).text).toBe('BUILT')
++    expect(t.build).toHaveBeenCalledTimes(1)
++  })
++
++  test('applies the leap year correction only when enabled', () => {
++    const t = new TestFormatter(DEFAULT_OPTIONS)
++    const spy = vi.spyOn(t as unknown as { adjustForLeapYears: () => number }, 'adjustForLeapYears')
++    t.format(ago(5 * M), NOW)
++    expect(spy).toHaveBeenCalled()
++    const u = new TestFormatter({ ...DEFAULT_OPTIONS, handleLeapYears: false })
++    const spy2 = vi.spyOn(u as unknown as { adjustForLeapYears: () => number }, 'adjustForLeapYears')
++    u.format(ago(5 * M), NOW)
++    expect(spy2).not.toHaveBeenCalled()
++  })
++})
++
++describe('TimeFormatterFactory', () => {
++  beforeEach(() => TimeFormatterFactory.resetInstance())
++
++  test('is a singleton', () => {
++    expect(TimeFormatterFactory.getInstance()).toBe(TimeFormatterFactory.getInstance())
++  })
++
++  test('caches formatters by options', () => {
++    const fac = TimeFormatterFactory.getInstance()
++    expect(fac.create()).toBe(fac.create())
++    expect(fac.create({ locale: 'en-GB' })).not.toBe(fac.create())
++  })
++
++  test('falls back to English for other locales', () => {
++    expect(TimeFormatterFactory.getInstance().create({ locale: 'fr-FR' })).toBeInstanceOf(EnglishTimeFormatter)
++  })
++})
++
++describe('helpers', () => {
++  test('isLeapYear', () => {
++    expect(isLeapYear(2024)).toBe(true)
++    expect(isLeapYear(2026)).toBe(false)
++    expect(isLeapYear(1900)).toBe(false)
++    expect(isLeapYear(2000)).toBe(true)
++  })
++
++  test('countLeapYears', () => {
++    expect(countLeapYears(2000, 2024)).toBe(7)
++    expect(countLeapYears(2024, 2000)).toBe(7)
++  })
++
++  test('parseDateSafely', () => {
++    expect(parseDateSafely('2026-12-04T12:00:00Z')?.getTime()).toBe(NOW.getTime())
++    expect(parseDateSafely(NOW.getTime() / 1000)?.getTime()).toBe(NOW.getTime())
++    expect(parseDateSafely(String(NOW.getTime()))?.getTime()).toBe(NOW.getTime())
++    expect(parseDateSafely('+12026-12-04T12:00:00Z')?.getUTCFullYear()).toBe(12026)
++    expect(parseDateSafely('-000044-03-15T00:00:00Z')?.getUTCFullYear()).toBe(-44)
++    expect(parseDateSafely('not a date')).toBeNull()
++    expect(parseDateSafely('')).toBeNull()
++    expect(parseDateSafely(null)).toBeNull()
++    expect(parseDateSafely(undefined)).toBeNull()
++    expect(parseDateSafely(new Date('nope'))).toBeNull()
++    expect(parseDateSafely({})).toBeNull()
++  })
++})
+diff --git a/web/src/utils/time/TimeFormatterFactory.ts b/web/src/utils/time/TimeFormatterFactory.ts
+new file mode 100644
+index 0000000..d4dacc9
+--- /dev/null
++++ b/web/src/utils/time/TimeFormatterFactory.ts
+@@ -0,0 +1,48 @@
++import { EnglishTimeFormatter } from './EnglishTimeFormatter'
++import type { ITimeFormatter, ITimeFormatterOptions } from './types'
++
++export const DEFAULT_OPTIONS: ITimeFormatterOptions = {
++  locale: 'en-US',
++  justNowThresholdMs: 45 * 1000,
++  handleLeapYears: true,
++  handleFarFuture: true,
++}
++
++/**
++ * Creates formatters and caches one per set of options. A singleton, so every component shares
++ * the same cache.
++ */
++export class TimeFormatterFactory {
++  private static instance: TimeFormatterFactory | null = null
++
++  private cache = new Map<string, ITimeFormatter>()
++
++  static getInstance(): TimeFormatterFactory {
++    if (!TimeFormatterFactory.instance) TimeFormatterFactory.instance = new TimeFormatterFactory()
++    return TimeFormatterFactory.instance
++  }
++
++  /** For tests. */
++  static resetInstance(): void {
++    TimeFormatterFactory.instance = null
++  }
++
++  create(opts: Partial<ITimeFormatterOptions> = {}): ITimeFormatter {
++    const merged = { ...DEFAULT_OPTIONS, ...opts }
++    const key = JSON.stringify(merged)
++    let f = this.cache.get(key)
++    if (!f) {
++      f = this.make(merged)
++      this.cache.set(key, f)
++    }
++    return f
++  }
++
++  private make(o: ITimeFormatterOptions): ITimeFormatter {
++    switch (o.locale.split('-')[0]) {
++      case 'en':
++      default:
++        return new EnglishTimeFormatter(o)
++    }
++  }
++}
+diff --git a/web/src/utils/time/helpers.ts b/web/src/utils/time/helpers.ts
+new file mode 100644
+index 0000000..3dcf817
+--- /dev/null
++++ b/web/src/utils/time/helpers.ts
+@@ -0,0 +1,43 @@
++/**
++ * Helpers for the relative time subsystem.
++ */
++
++export function isLeapYear(y: number): boolean {
++  return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0
++}
++
++export function countLeapYears(a: number, b: number): number {
++  let n = 0
++  for (let y = Math.min(a, b); y <= Math.max(a, b); y++) {
++    if (isLeapYear(y)) n++
++  }
++  return n
++}
++
++/**
++ * Parses a date from the API defensively. Handles ISO strings, numeric timestamps (seconds or
++ * milliseconds), years beyond 9999 and years before 0, which Date.parse doesn't always accept.
++ * Returns null instead of throwing.
++ */
++export function parseDateSafely(data: unknown): Date | null {
++  if (data === null || data === undefined || data === '') return null
++  if (data instanceof Date) return isNaN(data.getTime()) ? null : data
++  if (typeof data === 'number') {
++    // Treat small numbers as seconds since the epoch.
++    const tmp = data < 1e11 ? data * 1000 : data
++    return new Date(tmp)
++  }
++  if (typeof data === 'string') {
++    const s = data.trim()
++    if (/^-?\d+$/.test(s)) return parseDateSafely(Number(s))
++    // Expanded years (+012026-01-01 or -000044-03-15) need the six-digit form.
++    const m = /^([+-]?)(\d{5,6})(-.*)$/.exec(s)
++    if (m) {
++      const d = new Date(`${m[1] || '+'}${m[2].padStart(6, '0')}${m[3]}`)
++      return isNaN(d.getTime()) ? null : d
++    }
++    const d = new Date(s)
++    return isNaN(d.getTime()) ? null : d
++  }
++  return null
++}
+diff --git a/web/src/utils/time/types.ts b/web/src/utils/time/types.ts
+new file mode 100644
+index 0000000..69403bf
+--- /dev/null
++++ b/web/src/utils/time/types.ts
+@@ -0,0 +1,50 @@
++/**
++ * Core types for the relative time formatting subsystem.
++ *
++ * The subsystem is split into types, unit definitions, an abstract formatter with the shared
++ * algorithm, concrete per-language formatters, and a factory that creates and caches them.
++ * This keeps each piece small and makes it easy to add more languages later.
++ */
++
++export const TimeUnitType = {
++  SECOND: 'second',
++  MINUTE: 'minute',
++  HOUR: 'hour',
++  DAY: 'day',
++  WEEK: 'week',
++  MONTH: 'month',
++  YEAR: 'year',
++  DECADE: 'decade',
++  CENTURY: 'century',
++  MILLENNIUM: 'millennium',
++} as const
++
++export type TimeUnitType = (typeof TimeUnitType)[keyof typeof TimeUnitType]
++
++export interface ITimeUnitDefinition {
++  type: TimeUnitType
++  ms: number
++  singular: string
++  plural: string
++  /** How many of this unit before moving up to the next one. */
++  threshold: number
++}
++
++export interface IRelativeTimeResult {
++  value: number
++  unit: TimeUnitType
++  isFuture: boolean
++  text: string
++}
++
++export interface ITimeFormatter {
++  format(d1: Date, d2: Date): IRelativeTimeResult
++  formatExact(d: Date): string
++}
++
++export interface ITimeFormatterOptions {
++  locale: string
++  justNowThresholdMs: number
++  handleLeapYears: boolean
++  handleFarFuture: boolean
++}
+diff --git a/web/src/utils/time/units.ts b/web/src/utils/time/units.ts
+new file mode 100644
+index 0000000..3b13c26
+--- /dev/null
++++ b/web/src/utils/time/units.ts
+@@ -0,0 +1,26 @@
++import { TimeUnitType, type ITimeUnitDefinition } from './types'
++
++const SEC = 1000
++const MIN = 60 * SEC
++const HR = 60 * MIN
++const DAY = 24 * HR
++const WK = 7 * DAY
++// The average Gregorian year: a leap year every 4 years, except every 100, except every 400.
++const YR = 365.2425 * DAY
++const MO = YR / 12
++
++export const TIME_UNITS: ITimeUnitDefinition[] = [
++  { type: TimeUnitType.SECOND, ms: SEC, singular: 'second', plural: 'seconds', threshold: 60 },
++  { type: TimeUnitType.MINUTE, ms: MIN, singular: 'minute', plural: 'minutes', threshold: 60 },
++  { type: TimeUnitType.HOUR, ms: HR, singular: 'hour', plural: 'hours', threshold: 24 },
++  { type: TimeUnitType.DAY, ms: DAY, singular: 'day', plural: 'days', threshold: 7 },
++  { type: TimeUnitType.WEEK, ms: WK, singular: 'week', plural: 'weeks', threshold: MO / WK },
++  { type: TimeUnitType.MONTH, ms: MO, singular: 'month', plural: 'months', threshold: 12 },
++  { type: TimeUnitType.YEAR, ms: YR, singular: 'year', plural: 'years', threshold: 10 },
++  { type: TimeUnitType.DECADE, ms: 10 * YR, singular: 'decade', plural: 'decades', threshold: 10 },
++  { type: TimeUnitType.CENTURY, ms: 100 * YR, singular: 'century', plural: 'centuries', threshold: 10 },
++  { type: TimeUnitType.MILLENNIUM, ms: 1000 * YR, singular: 'millennium', plural: 'millennia', threshold: Infinity },
++]
++
++/** The last unit used when far-future handling is off. */
++export const MAX_STANDARD_UNIT_INDEX = 6
+-- 
+2.39.5 (Apple Git-154)
+

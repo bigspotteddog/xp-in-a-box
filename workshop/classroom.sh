@@ -125,6 +125,7 @@ Your workshop machine (${1})
      gh repo clone <your-github-name>/<your-repo>
      cd <your-repo>
      bash scripts/setup-github.sh
+     bash workshop/review-exercise/open-pr.sh
      claude "Pick up the next ready issue."
 
 5. Add your partner as a collaborator so their reviews count:
