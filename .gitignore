@@ -10,3 +10,6 @@ target/
 .DS_Store
 .idea/
 .vscode/
+
+# Workshop machine keys (private)
+workshop/out/
