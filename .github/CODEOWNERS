@@ -1,0 +1,10 @@
+# The files that define what "done" means need approval from someone who knows
+# why each check exists. Replace @your-github-name and turn on the branch
+# protection rule "Require review from Code Owners".
+#
+# /CLAUDE.md       @your-github-name
+# /.claude/        @your-github-name
+# /scripts/        @your-github-name
+# /quality-bars/   @your-github-name
+# /prompts/        @your-github-name
+# /.github/        @your-github-name

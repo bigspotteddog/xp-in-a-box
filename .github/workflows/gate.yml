@@ -1,0 +1,31 @@
+# The gate the agent can't skip: it runs on GitHub, not on the agent's machine.
+name: gate
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests
+        run: npm test
+      - name: Run the app
+        run: bash scripts/smoke.sh
+      - name: Evidence in the PR description
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          missing=0
+          for h in "## Acceptance criteria" "## RED" "## Commands and output" "## Running app"; do
+            if ! printf '%s\n' "$BODY" | grep -qxF "$h"; then echo "Missing section: $h"; missing=1; fi
+          done
+          if [ $missing -ne 0 ]; then
+            echo "The PR description must contain the evidence (prompts/evidence-template.md)."
+            exit 1
+          fi
