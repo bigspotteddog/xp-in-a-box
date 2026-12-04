@@ -55,6 +55,8 @@ Address each review comment, re-run the checks, update the evidence, and reply t
 
 ## When to stop and ask
 
+If you stop in the middle of ticket work to ask the person you're working with something, start your final message with `QUESTION:`. That's the only way to end a turn with unfinished work, and it's meant to be visible.
+
 Stop and write on the ticket, rather than guessing, when:
 - requirements are unclear or a decision isn't yours to make;
 - you need access, data or credentials you don't have;
