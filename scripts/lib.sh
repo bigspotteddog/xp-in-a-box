@@ -27,3 +27,13 @@ is_test_file() {
   esac
   return 1
 }
+
+# Install the web app's dependencies if they're missing or older than the lockfile.
+# Without them every web script fails with "vitest: not found" or "vite: not found".
+ensure_web_deps() {
+  local nm="$ROOT/web/node_modules"
+  if [ ! -x "$nm/.bin/vitest" ] || [ "$ROOT/web/package-lock.json" -nt "$nm/.package-lock.json" ]; then
+    echo "== installing web dependencies (npm ci)"
+    (cd "$ROOT/web" && npm ci --no-audit --no-fund --loglevel=error) || { echo "FAIL npm ci in web/"; return 1; }
+  fi
+}

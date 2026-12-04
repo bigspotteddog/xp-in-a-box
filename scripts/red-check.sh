@@ -15,6 +15,8 @@ if [ "$(branch)" = "$BASE_BRANCH" ]; then
   exit 1
 fi
 
+ensure_web_deps || exit 1
+
 api_tests=(); web_tests=()
 while IFS= read -r f; do
   is_test_file "$f" || continue

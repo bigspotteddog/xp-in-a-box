@@ -25,7 +25,7 @@ The instructions ask. The hooks and CI enforce.
 
 1. On GitHub, click **Use this template**, then **Create a new repository** in your own account. Use the template, not a fork: in a fork, GitHub Actions are off and pull requests go to the original repository by default.
 2. Clone your copy onto a machine that has Claude Code (see "Run it safely"), with the GitHub CLI signed in (`gh auth login`).
-3. Run `bash scripts/setup-github.sh`. It creates the workflow labels (`ready`, `questions`, `in-progress`, `in-review`) and an issue labelled `ready` for each ticket in `tickets/`.
+3. Run `bash scripts/setup-github.sh`. It creates the workflow labels (`ready`, `questions`, `in-progress`, `in-review`) and an issue labelled `ready` for each ticket in `tickets/`. If the machine has no git name and email, it sets your GitHub name and no-reply address for this repository.
 4. Start Claude Code in the repository and say: *"Pick up the next ready issue."* It starts with ticket 0 and sets up everything the application needs, on its own.
 5. Answer its questions on the issue and move it back to `ready`. Say *"Pick up the next ready issue"* again.
 6. Review the pull request it opens, the way you'd review a colleague's: comments on the lines that need them. Better still, add a teammate as a collaborator and have them review it too.
@@ -37,6 +37,17 @@ The instructions ask. The hooks and CI enforce.
 
 Needs JDK 21+, Node 22+, and PostgreSQL with a database `issues` owned by user `issues` (password `issues`; development only).
 
+On Ubuntu 24.04, for example (the distribution's own `nodejs` package is Node 18, which is too old, so Node comes from NodeSource):
+
+```bash
+sudo apt-get install -y openjdk-21-jdk-headless postgresql gh
+curl -fsSL https://deb.nodesource.com/setup_22.x -o nodesource_setup.sh   # read it, then:
+sudo bash nodesource_setup.sh && sudo apt-get install -y nodejs
+sudo -u postgres psql -c "CREATE USER issues WITH PASSWORD 'issues';" -c "CREATE DATABASE issues OWNER issues;"
+```
+
+The scripts install the web app's dependencies (`npm ci`) the first time they need them. Then:
+
 ```bash
 bash scripts/test-all.sh                    # all tests (API tests start their own Postgres)
 bash scripts/smoke.sh                       # build and run the whole application, make real requests
@@ -45,6 +56,10 @@ cd web && npm install && npm run dev        # web app on http://localhost:5173
 ```
 
 Override the database with `DATABASE_URL`, `DATABASE_USER` and `DATABASE_PASSWORD`.
+
+Good to know:
+- `smoke.sh` needs the `issues` database running (`test-all.sh` doesn't), and it leaves a "smoke test" issue in it each time it runs.
+- The first Maven run downloads Maven and every dependency, so it takes a few minutes. A `[WARNING] Could not transfer metadata ... flyway-community-db-support ... 401` line in the output is harmless.
 
 ## Run it safely
 

@@ -21,6 +21,15 @@ fi
 gh repo set-default "$repo" >/dev/null
 echo "Setting up $repo"
 
+# Commits need a name and email. If this machine has none, use your GitHub name and your
+# GitHub no-reply address, for this repository only, so your real email stays private.
+if [ -z "$(git config user.name || true)" ] || [ -z "$(git config user.email || true)" ]; then
+  login="$(gh api user -q .login)"
+  git config user.name "$(gh api user -q '.name // .login')"
+  git config user.email "$(gh api user -q .id)+$login@users.noreply.github.com"
+  echo "  git identity: $(git config user.name) <$(git config user.email)> (this repository only)"
+fi
+
 label() { gh label create "$1" --color "$2" --description "$3" --force >/dev/null && echo "  label: $1"; }
 label ready       0e8a16 "Ready for the agent to pick up"
 label questions   d93f0b "The agent has questions; a person answers, then labels it ready"

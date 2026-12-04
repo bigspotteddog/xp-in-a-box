@@ -9,6 +9,7 @@ cd "$ROOT"
 
 API_PORT="${SMOKE_API_PORT:-18080}"; WEB_PORT="${SMOKE_WEB_PORT:-14173}"; LOG="$STATE_DIR/smoke-api.log"
 (cd api && ./mvnw -q -B -DskipTests package) || { echo "FAIL api build"; exit 1; }
+ensure_web_deps || exit 1
 (cd web && npm run build --silent) || { echo "FAIL web build"; exit 1; }
 
 java -jar api/target/issues-api-*.jar --server.port=$API_PORT > "$LOG" 2>&1 &
