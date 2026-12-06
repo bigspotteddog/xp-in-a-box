@@ -3,7 +3,7 @@
 `classroom.sh` gives each attendee a disposable cloud machine with only Claude Code on it, so
 the agent can install whatever it needs (ticket 0) without touching anyone's laptop.
 
-For the whole workshop day, from setting the date to checking the bill, see [RUNBOOK.md](RUNBOOK.md).
+The instructor's run book for the workshop day (dates, payment, the day itself, the bill) is kept privately, outside this repository.
 
 ## Before the workshop
 
