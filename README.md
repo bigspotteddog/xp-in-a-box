@@ -6,6 +6,8 @@ Nothing here needs a special platform. It's [Claude Code](https://docs.claude.co
 
 The application is an ordinary enterprise-style stack, kept small: a **React** web app (`web/`), a **Spring Boot** API (`api/`) and **PostgreSQL**.
 
+The app is an issue tracker, so "issue" means two things here. A **GitHub issue** is a ticket for the agent to work on. An **issue in the app** is what the app itself manages: the list you add to with the app's **Add** button.
+
 ## What's in it
 
 | Piece | What it does | Where |
@@ -17,7 +19,7 @@ The application is an ordinary enterprise-style stack, kept small: a **React** w
 | Quality bar | What any good application of this kind must do, beyond the ticket's acceptance criteria. Grows as builds teach you things. | `quality-bars/general.md` |
 | CI gate | The same checks on GitHub, where the agent can't skip them, plus evidence required in the PR description. | `.github/workflows/gate.yml` |
 | Retrospective | One question at the end of each session. The team decides what to change. | `prompts/retrospective.md` |
-| Tickets | Ticket 0 (the agent sets up its own environment), a first feature ticket, and the workshop's exercise tickets (a feature, a bug report, a change to the data model). | `tickets/` |
+| Tickets | Ticket 0 (the agent sets up its own environment), the workshop's exercise tickets (a feature, a bug report, a change to the data model), and an extra feature ticket for anyone who finishes early. `scripts/setup-github.sh` turns each one into a GitHub issue, in file-name order. | `tickets/` |
 
 The instructions ask. The hooks and CI enforce.
 

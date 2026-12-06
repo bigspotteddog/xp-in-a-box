@@ -9,7 +9,7 @@ Create this as a GitHub issue labelled `ready`.
 **Acceptance criteria**
 1. When adding an issue, I choose whether it's a bug, a feature request or a question. Nothing is chosen for me: I have to pick one.
 2. An issue can't be saved without a kind. The API rejects it with a 400, not only the form.
-3. Every issue in the list shows its kind.
+3. Every issue in the app's list shows its kind.
 4. The kind is still there after a reload.
 
 **Notes**
