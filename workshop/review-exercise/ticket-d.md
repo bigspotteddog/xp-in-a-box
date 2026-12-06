@@ -1,4 +1,4 @@
-# Ticket C: the review exercise
+# Ticket D: the review exercise
 
 This ticket comes with a pull request prepared in advance, so it isn't in `tickets/`:
 `scripts/setup-github.sh` would label it `ready` and an agent would build it. Instead,

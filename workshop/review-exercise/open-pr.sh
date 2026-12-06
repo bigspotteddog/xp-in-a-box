@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Opens the review exercise in your copy of the repository: an issue for ticket C and a pull
+# Opens the review exercise in your copy of the repository: an issue for ticket D and a pull
 # request with a prepared implementation of it, to review in the workshop. Safe to run again.
 #
 #   bash workshop/review-exercise/open-pr.sh
@@ -21,11 +21,11 @@ if [ -n "$existing" ]; then
 fi
 
 # The issue, labelled in-review so no agent picks it up as work to do.
-title="$(sed -n 's/^\*\*Title:\*\* *//p' "$here/ticket-c.md" | head -1)"
+title="$(sed -n 's/^\*\*Title:\*\* *//p' "$here/ticket-d.md" | head -1)"
 issue="$(gh issue list --repo "$repo" --state all --limit 500 --json number,title \
          -q ".[] | select(.title == \"$title\") | .number" | head -1)"
 if [ -z "$issue" ]; then
-  body="$(awk 'found { print } /^\*\*Title:\*\*/ { found = 1 }' "$here/ticket-c.md" | sed -e '/./,$!d')"
+  body="$(awk 'found { print } /^\*\*Title:\*\*/ { found = 1 }' "$here/ticket-d.md" | sed -e '/./,$!d')"
   url="$(gh issue create --repo "$repo" --title "$title" --body "$body" --label in-review)"
   issue="${url##*/}"
 fi

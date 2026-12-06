@@ -1,6 +1,6 @@
 # Extra ticket: close an issue
 
-For anyone who finishes the other tickets early. The file name starts with `x-` so it's created
+For anyone who finishes the other tickets early. The file name starts with `9-` so it's created
 last, after the exercises.
 
 Create this as a GitHub issue labelled `ready`.
