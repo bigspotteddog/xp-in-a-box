@@ -19,7 +19,7 @@ The app is an issue tracker, so "issue" means two things here. A **GitHub issue*
 | Quality bar | What any good application of this kind must do, beyond the ticket's acceptance criteria. Grows as builds teach you things. | `quality-bars/general.md` |
 | CI gate | The same checks on GitHub, where the agent can't skip them, plus evidence required in the PR description. | `.github/workflows/gate.yml` |
 | Retrospective | One question at the end of each session. The team decides what to change. | `prompts/retrospective.md` |
-| Tickets | Ticket 0 (the agent sets up its own environment), the workshop's exercise tickets (a feature, a bug report, a change to the data model), and an extra feature ticket for anyone who finishes early. `scripts/setup-github.sh` turns each one into a GitHub issue, in file-name order. | `tickets/` |
+| Tickets | Ticket 1 (the agent sets up its own environment), the workshop's exercise tickets (a feature, a bug report, a change to the data model), and an extra feature ticket for anyone who finishes early. `scripts/setup-github.sh` turns each one into a GitHub issue, in file-name order. | `tickets/` |
 
 The instructions ask. The hooks and CI enforce.
 
@@ -28,7 +28,7 @@ The instructions ask. The hooks and CI enforce.
 1. On GitHub, click **Use this template**, then **Create a new repository** in your own account. Use the template, not a fork: in a fork, GitHub Actions are off and pull requests go to the original repository by default.
 2. Clone your copy onto a machine that has Claude Code (see "Run it safely"), with the GitHub CLI signed in (`gh auth login`).
 3. Run `bash scripts/setup-github.sh`. It creates the workflow labels (`ready`, `questions`, `in-progress`, `in-review`) and an issue labelled `ready` for each ticket in `tickets/`. If the machine has no git name and email, it sets your GitHub name and no-reply address for this repository.
-4. Start Claude Code in the repository and say: *"Pick up the next ready issue."* It starts with ticket 0 and sets up everything the application needs, on its own.
+4. Start Claude Code in the repository and say: *"Pick up the next ready issue."* It starts with ticket 1 and sets up everything the application needs, on its own.
 5. Answer its questions on the issue and move it back to `ready`. Say *"Pick up the next ready issue"* again.
 6. Start a new session and say *"Review pull request #N using prompts/review-guide.md."* A reviewer that didn't write the code posts one comment pointing you at what to look at and why. Then review the pull request yourself, the way you'd review a colleague's: comments on the lines that need them. Better still, add a teammate as a collaborator and have them review it too.
 7. Say *"Address the review feedback on pull request #N."* The agent fixes each comment, re-runs every check, updates the evidence and replies. Repeat until you're happy, then approve and merge. The agent never approves or merges.

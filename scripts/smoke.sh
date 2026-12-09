@@ -4,7 +4,7 @@
 # /api proxy, make real requests, and open the page in a headless browser (screenshots and a
 # trace go to .agent/evidence/<branch>/smoke/). Fails on any unexpected status, a server error
 # in the log, or a console error in the browser.
-# Needs a running Postgres (see tickets/000-set-up-your-environment.md).
+# Needs a running Postgres (see tickets/001-set-up-your-environment.md).
 set -uo pipefail
 source "$(dirname "$0")/lib.sh"
 cd "$ROOT"

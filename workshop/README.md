@@ -1,7 +1,7 @@
 # Workshop machines
 
 `classroom.sh` gives each attendee a disposable cloud machine with only Claude Code on it, so
-the agent can install whatever it needs (ticket 0) without touching anyone's laptop.
+the agent can install whatever it needs (ticket 1) without touching anyone's laptop.
 
 The instructor's run book for the workshop day (dates, payment, the day itself, the bill) is kept privately, outside this repository.
 

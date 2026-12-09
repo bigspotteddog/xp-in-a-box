@@ -1,4 +1,4 @@
-# Ticket 0: set up your development environment
+# Ticket 1: set up your development environment
 
 Create this as a GitHub issue labelled `ready`. It's the first ticket on a new machine, and it goes through the same process as any other ticket, readiness check included.
 

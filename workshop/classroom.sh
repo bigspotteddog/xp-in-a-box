@@ -9,7 +9,7 @@
 # (for example "ana" or "team-3"). Blank lines and lines starting with # are ignored.
 #
 # Each machine is Ubuntu 24.04 with a user named "agent" (passwordless sudo) and Claude Code
-# installed. Nothing else: setting up the rest is ticket 0. The machines have no AWS role,
+# installed. Nothing else: setting up the rest is ticket 1. The machines have no AWS role,
 # so nothing on them can call AWS. Each one switches itself off and is terminated after
 # MAX_HOURS, even if teardown is forgotten.
 #
@@ -85,7 +85,7 @@ echo '$1' > /home/agent/.ssh/authorized_keys
 chown agent:agent /home/agent/.ssh/authorized_keys
 chmod 600 /home/agent/.ssh/authorized_keys
 
-# Claude Code, and nothing else. Ticket 0 installs the rest.
+# Claude Code, and nothing else. Ticket 1 installs the rest.
 sudo -iu agent bash -c 'curl -fsSL https://claude.ai/install.sh | bash'
 
 touch /var/lib/workshop-ready

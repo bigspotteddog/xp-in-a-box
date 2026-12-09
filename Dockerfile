@@ -1,5 +1,5 @@
 # Optional. Docker isn't required: any disposable machine works. This image has
-# only Claude Code on it, on purpose. Ticket 0 has the agent install everything
+# only Claude Code on it, on purpose. Ticket 1 has the agent install everything
 # else the application needs (JDK, Node, PostgreSQL, the GitHub CLI).
 FROM ubuntu:24.04
 
