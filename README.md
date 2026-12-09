@@ -30,10 +30,9 @@ The instructions ask. The hooks and CI enforce.
 3. Run `bash scripts/setup-github.sh`. It creates the workflow labels (`ready`, `questions`, `in-progress`, `in-review`) and an issue labelled `ready` for each ticket in `tickets/`. If the machine has no git name and email, it sets your GitHub name and no-reply address for this repository.
 4. Start Claude Code in the repository and say: *"Pick up the next ready issue."* It starts with ticket 0 and sets up everything the application needs, on its own.
 5. Answer its questions on the issue and move it back to `ready`. Say *"Pick up the next ready issue"* again.
-6. Review the pull request it opens, the way you'd review a colleague's: comments on the lines that need them. Better still, add a teammate as a collaborator and have them review it too.
+6. Start a new session and say *"Review pull request #N using prompts/review-guide.md."* A reviewer that didn't write the code posts one comment pointing you at what to look at and why. Then review the pull request yourself, the way you'd review a colleague's: comments on the lines that need them. Better still, add a teammate as a collaborator and have them review it too.
 7. Say *"Address the review feedback on pull request #N."* The agent fixes each comment, re-runs every check, updates the evidence and replies. Repeat until you're happy, then approve and merge. The agent never approves or merges.
-8. You can also ask the agent to review someone else's pull request first. It only comments; a person still decides.
-9. At the end, ask the retrospective question.
+8. At the end, ask the retrospective question.
 
 ## Run it locally
 

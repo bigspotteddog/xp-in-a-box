@@ -71,14 +71,7 @@ Several rounds of review are normal. Only the people reviewing the pull request 
 
 ## 7. Reviewing someone else's pull request
 
-When asked to review a pull request:
-1. Check it out (`gh pr checkout <number>`), read the linked issue, and read the whole diff.
-2. Run `bash scripts/test-all.sh` and `bash scripts/smoke.sh`, and try the change in the running app.
-3. Check the evidence in the description against what you saw.
-4. Look for what tests can't catch: more code than the ticket needs, unclear names, tests that check the implementation rather than the behavior, and anything in `quality-bars/general.md`.
-5. Post your findings with `gh pr review <number> --comment`, line by line where it helps. Say what you checked and what you didn't.
-
-You only comment. You never approve, request changes on behalf of a person, or merge. A person reads your review and makes the call.
+When a person asks you to review a pull request, follow `prompts/review-guide.md`. You point the person at what to look at; you only comment. You never approve, request changes or merge, and you don't review a pull request you worked on in the same session.
 
 ## When to stop and ask
 
