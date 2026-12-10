@@ -12,7 +12,7 @@
 <!-- Files or areas, roughly. -->
 
 **Questions / gaps**
-<!-- Anything unclear, any decision that isn't mine, any access I don't have. Write "None" only if there are none. -->
+<!-- Anything unclear, any decision that isn't mine, any access I don't have. If this looks like more than about 300 lines of application code, propose a split into smaller tickets here. Write "None" only if there are none. -->
 
 **Next step**
 <!-- Say plainly whether the person needs to do anything. Either:
