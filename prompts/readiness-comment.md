@@ -15,4 +15,7 @@
 <!-- Anything unclear, any decision that isn't mine, any access I don't have. Write "None" only if there are none. -->
 
 **Next step**
-<!-- "Moving to `questions` until these are answered" or "No gaps. Starting on branch ticket-<n>-<slug>." -->
+<!-- Say plainly whether the person needs to do anything. Either:
+"Moving to `questions` until these are answered. Answer here, then tell me in the terminal to pick it up again."
+or:
+"No gaps, so I've started on branch `ticket-<n>-<slug>`. No reply needed. I'll comment here with the pull request link when it's ready for review." -->

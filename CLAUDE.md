@@ -48,7 +48,7 @@ Copy `prompts/evidence-template.md` to `.agent/evidence/<branch-name>.md` (slash
 Run `bash scripts/done-check.sh`. When it passes:
 1. commit, then `git push -u origin <branch>`;
 2. `gh pr create --base main` with the evidence file as the body, linking the issue (`Closes #<number>`). Pull requests go to this repository only;
-3. label the issue `in-review` (remove `in-progress`).
+3. label the issue `in-review` (remove `in-progress`) and comment on it with the pull request link and one line on what to review first. The person may be watching the issue, not the terminal.
 
 You never merge and you never approve. A person reviews, approves and merges. The ticket is finished when its pull request is merged, not when you open it.
 
