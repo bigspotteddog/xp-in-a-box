@@ -38,7 +38,7 @@ The instructions ask. The hooks and CI enforce.
 | 3. Guided review | `~/review`, a new `claude` session | When the agent says the pull request is open, say *"Review pull request #N using prompts/review-guide.md."* A reviewer that didn't write the code posts one comment, "Where to look", and nothing else. |
 | 4. Decide | the pull request on GitHub | Read "Read these first", look at the lines it points to, and answer its "Decisions for you" in one comment of your own. Better still, have a teammate review too. |
 | 5. Fix | your repository, `claude -c` | Say *"Address the review feedback on pull request #N."* It acts on your decisions, not on the guided review, re-runs every check and replies. Repeat 3 to 5 if needed. |
-| 6. Merge | the pull request on GitHub | Merging is your approval. The agent never approves or merges. |
+| 6. Merge | the pull request on GitHub | Merging is your approval. The agent never approves or merges. If an issue was blocked by this one, label it `ready` now. |
 
 Everything the agent and the reviewer post comes from your GitHub account, so GitHub won't let you "Approve" or "Request changes" on these pull requests: comment instead. A teammate added as a collaborator can approve.
 

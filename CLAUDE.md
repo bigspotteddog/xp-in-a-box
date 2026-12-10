@@ -6,7 +6,7 @@ Some of these rules are also enforced by hooks and CI. The instructions ask; the
 
 ## 1. Pick up a ticket and ask your questions first
 
-Tickets are GitHub issues. Work only on issues labelled `ready`.
+Tickets are GitHub issues. Work only on issues labelled `ready`. Skip a `ready` issue that is blocked by an issue that's still open (`gh api repos/{owner}/{repo}/issues/<number>/dependencies/blocked_by`), and say so.
 
 Before writing any code, read the issue and all its comments, then post one comment using `prompts/readiness-comment.md`:
 - what you understand needs to be done;
