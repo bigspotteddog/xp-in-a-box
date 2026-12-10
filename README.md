@@ -28,21 +28,20 @@ The instructions ask. The hooks and CI enforce.
 1. On GitHub, click **Use this template**, then **Create a new repository** in your own account. Use the template, not a fork: in a fork, GitHub Actions are off and pull requests go to the original repository by default.
 2. Clone your copy onto a machine that has Claude Code (see "Run it safely"), with the GitHub CLI signed in (`gh auth login`).
 3. Run `bash scripts/setup-github.sh`. It creates the workflow labels (`ready`, `questions`, `in-progress`, `in-review`) and an issue labelled `ready` for each ticket in `tickets/`. If the machine has no git name and email, it sets your GitHub name and no-reply address for this repository.
-4. Make a second clone for reviews, next to the first: `gh repo clone <you>/<your-repo> ~/review`.
-5. Work each ticket through the same loop. You drive every step from the terminal; the agent doesn't watch GitHub, it acts when you tell it to.
+4. Work each ticket through the same loop. You drive every step from the terminal; the agent doesn't watch GitHub, it acts when you tell it to.
 
 | Step | Where | What you do |
 |---|---|---|
 | 1. Build | your repository, `claude` | Say *"Pick up the next ready issue."* It starts with ticket 1 and sets up everything the application needs, on its own. |
 | 2. Answer | the issue on GitHub, then the terminal | If it asks questions, answer on the issue, then say *"I answered on the issue, pick it up again."* If it found no gaps, it has already started: no reply needed. If a ticket is too big to review, it proposes a split; you decide. |
-| 3. Guided review | `~/review`, a new `claude` session | When the agent says the pull request is open, say *"Review pull request #N using prompts/review-guide.md."* A reviewer that didn't write the code posts one comment, "Where to look", and nothing else. |
+| 3. Guided review | the same window, after `/clear` | When the agent says the pull request is open, say *"Review pull request #N using prompts/review-guide.md."* A reviewer that didn't write the code posts one comment, "Where to look", and nothing else. Clearing means the reviewer hasn't seen how the code was built. |
 | 4. Decide | the pull request on GitHub | Read "Read these first", look at the lines it points to, and answer its "Decisions for you" in one comment of your own. Better still, have a teammate review too. |
-| 5. Fix | your repository, `claude -c`, or a new `claude` session | Say *"Address the review feedback on pull request #N."* It acts on your decisions, not on the guided review, re-runs every check and replies. A new session works just as well: the agent reads everything it needs from the pull request and the issue. Repeat 3 to 5 if needed. |
+| 5. Fix | `/resume` and pick the build session, or a new session | Say *"Address the review feedback on pull request #N."* It acts on your decisions, not on the guided review, re-runs every check and replies. A new session works just as well: the agent reads everything it needs from the pull request and the issue. Repeat 3 to 5 if needed. |
 | 6. Merge | the pull request on GitHub | Merging is your approval. The agent never approves or merges. If an issue was blocked by this one, label it `ready` now. |
 
 Everything the agent and the reviewer post comes from your GitHub account, so GitHub won't let you "Approve" or "Request changes" on these pull requests: comment instead. A teammate added as a collaborator can approve.
 
-6. At the end, ask the retrospective question.
+5. At the end, ask the retrospective question.
 
 ## Run it locally
 

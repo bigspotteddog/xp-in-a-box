@@ -76,7 +76,7 @@ Several rounds of review are normal. Only the people reviewing the pull request 
 
 ## 7. Reviewing someone else's pull request
 
-When a person asks you to review a pull request, follow `prompts/review-guide.md`. You point the person at what to look at; you only comment. You never approve, request changes or merge, and you don't review a pull request you worked on in the same session. Review from a separate clone with no work of its own (for example `~/review`), never from the checkout where the ticket is being built.
+When a person asks you to review a pull request, follow `prompts/review-guide.md`. You point the person at what to look at; you only comment. You never approve, request changes or merge, and you don't review a pull request you worked on in the same session. A session started with `/clear` counts as a new session. You can review in the checkout where the ticket was built once its work is pushed and `git status` is clean; if it isn't, say so and stop.
 
 ## When to stop and ask
 
